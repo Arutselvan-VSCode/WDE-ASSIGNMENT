@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My E-Commerce Portal (Single File)</title>
+    
+    <style>
+        body {
+            font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #ffffff;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            color: #2a52be; 
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            gap: 1.5rem;
+            margin: 0;
+            align-items: center;
+        }
+
+        .nav-menu a {
+            color: #555;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem;
+            border-radius: 6px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-menu a:hover {
+            background-color: #f0f4f8;
+            color: #2a52be;
+        }
+
+        .nav-login {
+            background-color: #2a52be;
+            color: white !important; 
+            padding: 0.5rem 1.2rem !important;
+            border-radius: 8px;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .nav-login:hover {
+            background-color: #20409a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(42, 82, 190, 0.3);
+        }
+
+        main {
+            padding: 2rem;
+            max-width: 1100px;
+            margin: 2rem auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active-section {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h1, h2, h3 {
+            color: #2a52be;
+            border-bottom: 2px solid #f0f4f8;
+            padding-bottom: 0.5rem;
+        }
+        
+        h1 { font-size: 2.2rem; }
+        h2 { font-size: 1.8rem; margin-top: 2rem; }
+        h3 { font-size: 1.4rem; color: #333; border-bottom: none; margin-top: 1.5rem;}
+
+        .display-section {
+            background-color: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .order-item, .review {
+            background-color: #ffffff;
+            padding: 1rem;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            margin-bottom: 1rem;
+        }
+
+        .wishlist li, .display-section ul li {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .form-container {
+            max-width: 500px;
+            margin: 0 auto; 
+            background-color: #fdfdfd;
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e8e8e8;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="password"] {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box; 
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-group input:focus {
+            border-color: #2a52be;
+            box-shadow: 0 0 0 3px rgba(42, 82, 190, 0.1);
+            outline: none;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.9rem;
+            background-color: #2a52be;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .btn-submit:hover {
+            background-color: #20409a;
+            transform: translateY(-2px);
+        }
+
+        .error-message {
+            color: #d93025; 
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+            display: block; 
+            height: 1rem; 
+        }
+        
+        .form-container p {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        .form-container p a {
+            color: #2a52be;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .form-container p a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 1rem;
+            }
+            .nav-menu {
+                flex-direction: column;
+                width: 100%;
+                margin-top: 1rem;
+                gap: 0.5rem;
+            }
+            .nav-menu li {
+                width: 100%;
+            }
+            .nav-menu a {
+                display: block; 
+                padding: 0.8rem;
+                text-align: center;
+            }
+            .nav-login {
+                width: 100%;
+                box-sizing: border-box; 
+            }
+            main {
+                padding: 1rem;
+                margin: 1rem;
+            }
+            .form-container {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <a href="#" class="nav-logo" data-target="home">MyStore</a>
+            <ul class="nav-menu">
+                <li><a href="#" data-target="home">Home</a></li>
+                <li><a href="#" data-target="products">Product Items</a></li>
+                <li><a href="#" data-target="contact">Contact Us</a></li>
+                <li><a href="#" data-target="about">About Us</a></li>
+                <li><a href="#" data-target="login" class="nav-login">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home" class="page-section active-section">
+            <h1>Welcome to Your Dashboard!</h1>
+            <p>Here's a summary of your account. You can manage your orders, wishlist, and reviews.</p>
+            
+            <hr>
+            
+            <section class="display-section">
+                <h2>My Orders</h2>
+                <div class="order-item">
+                    <p><strong>Order #12345</strong> - Status: <span style="color: green;">Shipped</span></p>
+                    <p>Item: 1 x Wireless Mouse, 1 x USB-C Hub</p>
+                    <p>Total: ₹45.99</p>
+                </div>
+                <div class="order-item">
+                    <p><strong>Order #12344</strong> - Status: <span style="color: #555;">Delivered</span></p>
+                    <p>Item: 1 x Mechanical Keyboard</p>
+                    <p>Total: ₹89.00</p>
+                </div>
+            </section>
+
+            <section class="display-section">
+                <h2>My Wishlist</h2>
+                <ul class="wishlist">
+                    <li>Ergonomic Office Chair</li>
+                    <li>4K Monitor (32-inch)</li>
+                    <li>Noise-Cancelling Headphones</li>
+                </ul>
+            </section>
+
+            <section class="display-section">
+                <h2>Comments & Reviews</h2>
+                <div class="review">
+                    <strong>Arutselvan S:</strong> ★★★★★
+                    <p>"Great product, fast delivery! The keyboard feels amazing."</p>
+                </div>
+                <div class="review">
+                    <strong>User 2:</strong> ★★★☆☆
+                    <p>"It was okay, but the color was different from the picture."</p>
+                </div>
+            </section>
+
+            <section class="display-section">
+                <h2>Customer Care & Reporting</h2>
+                <p>Having an issue? We're here to help.</p>
+                <ul>
+                    <li><strong>Phone:</strong> +91 87780 76298</li>
+                    <li><strong>Email:</strong> support@mystore.com</li>
+                    <li><a href="#">Report an Issue</a></li>
+                    <li><a href="#">Track your Order</a></li>
+                    <li><a href="#">FAQs & Help Center</a></li>
+                </ul>
+            </section>
+        </section>
+
+        <section id="products" class="page-section">
+            <h2>Our Products</h2>
+            <p>This is where you would list all your product items.</p>
+            <p>You can create a grid of product cards here.</p>
+            <div class="display-section" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <div class="order-item" style="flex-basis: 250px; flex-grow: 1;">
+                    <h3>Product 1</h3>
+                    <p>A short description of the item.</p>
+                    <p><strong>₹19.99</strong></p>
+                </div>
+                <div class="order-item" style="flex-basis: 250px; flex-grow: 1;">
+                    <h3>Product 2</h3>
+                    <p>A short description of the item.</p>
+                    <p><strong>₹29.99</strong></p>
+                </div>
+                <div class="order-item" style="flex-basis: 250px; flex-grow: 1;">
+                    <h3>Product 3</h3>
+                    <p>A short description of the item.</p>
+                    <p><strong>₹39.99</strong></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="page-section">
+            <h2>Contact Us</h2>
+            <p>Get in touch with us at support@mystore.com or call +91 87780 76298.</p>
+        </section>
+
+        <section id="about" class="page-section">
+            <h2>About Us</h2>
+            <p>We are a student-run e-commerce project for Assignment 3.</p>
+            <p>Our mission is to build a functional, user-friendly web application using modern web technologies.</p>
+        </section>
+
+        <section id="login" class="page-section">
+            <div class="form-container">
+                <h2>Login</h2>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" name="login-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" name="login-password" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Login</button>
+                </form>
+                <p>Don't have an account? <a data-target="register">Register here</a></p>
+            </div>
+        </section>
+
+        <section id="register" class="page-section">
+            <div class="form-container">
+                <h2>Create an Account</h2>
+                <form id="register-form" novalidate>
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username">
+                        <span class="error-message" id="username-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email">
+                        <span class="error-message" id="email-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password">
+                        <span class.error-message" id="password-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="password-confirm">Confirm Password</label>
+                        <input type="password" id="password-confirm" name="password-confirm">
+                        <span class="error-message" id="password-confirm-error"></span>
+                    </div>
+                    <button type="submit" class="btn-submit">Register</button>
+                </form>
+                <p>Already have an account? <a data-target="login">Login here</a></p>
+            </div>
+        </section>
+
+    </main>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+
+            const navLinks = document.querySelectorAll('[data-target]');
+            const pages = document.querySelectorAll('.page-section');
+            
+            function showPage(pageId) {
+                pages.forEach(page => {
+                    page.classList.remove('active-section');
+                });
+                
+                const targetPage = document.getElementById(pageId);
+                if (targetPage) {
+                    targetPage.classList.add('active-section');
+                } else {
+                    document.getElementById('home').classList.add('active-section');
+                }
+            }
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(event) {
+                    event.preventDefault(); 
+                    
+                    const targetId = this.getAttribute('data-target');
+                    
+                    showPage(targetId);
+                });
+            });
+
+            const registerForm = document.getElementById("register-form");
+
+            if (registerForm) {
+                registerForm.addEventListener("submit", function(event) {
+                    event.preventDefault(); 
+                    
+                    let isValid = validateRegistration();
+                    
+                    if (isValid) {
+                        alert("Registration Successful!");
+                        showPage('login');
+                    }
+                });
+            }
+            
+            const loginForm = document.getElementById('login-form');
+            if (loginForm) {
+                loginForm.addEventListener('submit', function(event) {
+                    event.preventDefault();
+                    alert('Login successful! Welcome back.');
+                    showPage('home');
+                });
+            }
+
+        }); 
+
+        
+        function validateRegistration() {
+            clearErrors();
+            
+            let isValid = true; 
+            
+            const username = document.getElementById("username");
+            const email = document.getElementById("email");
+            const password = document.getElementById("password");
+            const passwordConfirm = document.getElementById("password-confirm");
+
+            if (username.value.trim().length < 3) {
+                setError("username-error", "Username must be at least 3 characters.");
+                isValid = false;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (email.value.trim() === "") {
+                setError("email-error", "Email is required.");
+                isValid = false;
+            } else if (!emailRegex.test(email.value.trim())) {
+                setError("email-error", "Please enter a valid email address.");
+                isValid = false;
+            }
+
+            if (password.value.length < 8) {
+                setError("password-error", "Password must be at least 8 characters.");
+                isValid = false;
+            }
+
+            if (passwordConfirm.value === "") {
+                setError("password-confirm-error", "Please confirm your password.");
+                isValid = false;
+            } else if (passwordConfirm.value !== password.value) {
+                setError("password-confirm-error", "Passwords do not match.");
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function setError(errorElementId, message) {
+            const errorSpan = document.getElementById(errorElementId);
+            if(errorSpan) {
+                errorSpan.textContent = message;
+            }
+        }
+
+        function clearErrors() {
+            const errorMessages = document.querySelectorAll("#register-form .error-message");
+            errorMessages.forEach(span => span.textContent = "");
+        }
+    </script>
+
+</body>
+</html>
